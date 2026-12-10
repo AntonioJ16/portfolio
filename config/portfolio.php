@@ -1,4 +1,6 @@
 <?php
+
+// Datos personales del portfolio (públicos). El email se lee del .env para no subirlo al repositorio.
 return [
     'name' => 'Antonio José Diaz Peña',
     'role' => 'Desarrollador full-stack',
@@ -12,6 +14,8 @@ return [
         'Además de mi experiencia principal, continúo ampliando mis competencias en otros lenguajes como Java, C, C++, C# y Rust, así como en desarrollo de videojuegos con Unity.',
         'Integro herramientas de inteligencia artificial en mi flujo de trabajo para mejorar la productividad, facilitar la resolución de problemas, analizar código y acelerar el aprendizaje de nuevas tecnologías, manteniendo siempre la revisión y validación técnica de los resultados.',
     ],
+    // Provisional: más adelante estos datos pasan a la tabla de habilidades de la base de datos
+    // 'tono' elige el color de la tarjeta: accent, violet, pink, orange, teal o cyan
     'stack' => [
         ['clave' => 'backend', 'titulo' => 'Backend', 'icono' => 'fa-solid fa-server', 'tono' => 'violet', 'items' => ['PHP', 'Laravel', 'Python']],
         ['clave' => 'frontend', 'titulo' => 'Frontend', 'icono' => 'fa-solid fa-display', 'tono' => 'pink', 'items' => ['JavaScript', 'React', 'CSS']],
@@ -20,6 +24,7 @@ return [
         ['clave' => 'lenguajes', 'titulo' => 'Lenguajes y videojuegos', 'icono' => 'fa-solid fa-gamepad', 'tono' => 'cyan', 'items' => ['Java', 'C++', 'C#', 'Unity']],
         ['clave' => 'aprendiendo', 'titulo' => 'Siguiendo aprendiendo', 'icono' => 'fa-solid fa-seedling', 'tono' => 'accent', 'items' => ['C', 'Rust', 'Godot', 'Kotlin', 'Vue']],
     ],
+    // Provisional: más adelante estos datos pasan a la tabla de proyectos de la base de datos
     'projects' => [
         [
             'titulo' => 'Este portfolio',
