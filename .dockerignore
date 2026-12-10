@@ -1,0 +1,41 @@
+# Secretos: nunca dentro de la imagen
+.env
+.env.*
+auth.json
+
+# Git y CI
+.git
+.github
+.gitattributes
+
+# Dependencias y builds (se generan dentro de la imagen)
+vendor
+node_modules
+public/build
+public/hot
+public/storage
+
+# Datos de ejecución (la imagen crea storage vacío)
+storage
+bootstrap/cache/*.php
+
+# Desarrollo y pruebas
+tests
+phpunit.xml
+.phpunit.cache
+.phpunit.result.cache
+compose.yaml
+Dockerfile
+.dockerignore
+.editorconfig
+.idea
+.vscode
+.zed
+.cursor
+.codex
+*.log
+.DS_Store
+Thumbs.db
+AGENTS.md
+CLAUDE.md
+README.md

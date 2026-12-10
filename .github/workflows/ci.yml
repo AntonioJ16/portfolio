@@ -62,3 +62,42 @@ jobs:
 
       - name: Auditoría de npm
         run: npm audit --audit-level=high
+
+  docker:
+    name: Docker (build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      # Solo construye la imagen; la publicación en GHCR llegará con el CD
+      - name: Construir imagen de producción
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: false
+          load: true
+          tags: portfolio:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Comprobar que la imagen arranca
+        run: |
+          docker run -d --name portfolio-ci -p 127.0.0.1:8080:8080 \
+            -e APP_KEY="base64:$(openssl rand -base64 32)" \
+            -e DB_CONNECTION=sqlite -e SESSION_DRIVER=file -e CACHE_STORE=file \
+            portfolio:ci
+          for i in $(seq 1 20); do
+            curl -fsS -o /dev/null http://127.0.0.1:8080/up && break
+            sleep 1
+          done
+          curl -fsS -o /dev/null http://127.0.0.1:8080/
+          test "$(docker exec portfolio-ci id -u)" != "0"
+          docker exec portfolio-ci php -m | grep -q pdo_mysql
+          docker exec portfolio-ci sh -c 'test ! -e /app/.env'
+
+      - name: Logs del contenedor
+        if: always()
+        run: docker logs portfolio-ci || true
