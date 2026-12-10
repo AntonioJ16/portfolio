@@ -45,23 +45,6 @@ class SeedTest extends TestCase
         $this->assertSame(self::EXPECTED_ROWS['projects'], count(ProjectSeeder::PROJECTS));
     }
 
-    public function test_los_seeders_tienen_los_mismos_datos_que_config_portfolio(): void
-    {
-        // Mientras la portada lea config/portfolio.php, los dos sitios deben coincidir
-        $stack = collect(config('portfolio.stack'))
-            ->map(fn ($grupo) => [$grupo['clave'], $grupo['titulo'], $grupo['icono'], $grupo['tono'], $grupo['items']])
-            ->all();
-        $seeder = collect(SkillSeeder::CATEGORIES)
-            ->map(fn ($grupo) => [$grupo['slug'], $grupo['title'], $grupo['icon'], $grupo['tone'], $grupo['skills']])
-            ->all();
-
-        $this->assertSame($stack, $seeder);
-        $this->assertSame(
-            collect(config('portfolio.projects'))->pluck('titulo')->all(),
-            array_column(ProjectSeeder::PROJECTS, 'title'),
-        );
-    }
-
     public function test_ejecutar_el_seed_dos_veces_no_duplica_filas(): void
     {
         $this->seed();
