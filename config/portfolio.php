@@ -22,7 +22,7 @@ return [
         ['clave' => 'datos', 'titulo' => 'Datos', 'icono' => 'fa-solid fa-database', 'tono' => 'teal', 'items' => ['SQL', 'MySQL', 'MariaDB']],
         ['clave' => 'devops', 'titulo' => 'Entorno y despliegue', 'icono' => 'fa-solid fa-cubes', 'tono' => 'orange', 'items' => ['Docker', 'Docker Compose', 'Linux', 'Git', 'GitHub']],
         ['clave' => 'lenguajes', 'titulo' => 'Lenguajes y videojuegos', 'icono' => 'fa-solid fa-gamepad', 'tono' => 'cyan', 'items' => ['Java', 'C++', 'C#', 'Unity']],
-        ['clave' => 'aprendiendo', 'titulo' => 'Siguiendo aprendiendo', 'icono' => 'fa-solid fa-seedling', 'tono' => 'accent', 'items' => ['C', 'Rust', 'Godot', 'Kotlin', 'Vue']],
+        ['clave' => 'aprendiendo', 'titulo' => 'Sigo aprendiendo', 'icono' => 'fa-solid fa-seedling', 'tono' => 'accent', 'items' => ['C', 'Rust', 'Godot', 'Kotlin', 'Vue']],
     ],
     // Provisional: más adelante estos datos pasan a la tabla de proyectos de la base de datos
     'projects' => [

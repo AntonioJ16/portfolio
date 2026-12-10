@@ -19,7 +19,7 @@ class SkillSeeder extends Seeder
         ['slug' => 'datos', 'title' => 'Datos', 'icon' => 'fa-solid fa-database', 'tone' => 'teal', 'skills' => ['SQL', 'MySQL', 'MariaDB']],
         ['slug' => 'devops', 'title' => 'Entorno y despliegue', 'icon' => 'fa-solid fa-cubes', 'tone' => 'orange', 'skills' => ['Docker', 'Docker Compose', 'Linux', 'Git', 'GitHub']],
         ['slug' => 'lenguajes', 'title' => 'Lenguajes y videojuegos', 'icon' => 'fa-solid fa-gamepad', 'tone' => 'cyan', 'skills' => ['Java', 'C++', 'C#', 'Unity']],
-        ['slug' => 'aprendiendo', 'title' => 'Siguiendo aprendiendo', 'icon' => 'fa-solid fa-seedling', 'tone' => 'accent', 'skills' => ['C', 'Rust', 'Godot', 'Kotlin', 'Vue']],
+        ['slug' => 'aprendiendo', 'title' => 'Sigo aprendiendo', 'icon' => 'fa-solid fa-seedling', 'tone' => 'accent', 'skills' => ['C', 'Rust', 'Godot', 'Kotlin', 'Vue']],
     ];
 
     /**
