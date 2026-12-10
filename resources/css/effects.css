@@ -1,0 +1,164 @@
+/* ===== Efectos visuales (se importa desde app.css) ===== */
+
+/* Canvas de la cuadrícula animada del hero */
+.hero-canvas {
+    -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 30%, transparent 80%);
+    mask-image: radial-gradient(ellipse at 50% 0%, #000 30%, transparent 80%);
+}
+
+/* Cursor del texto que se escribe */
+.caret {
+    display: inline-block;
+    width: 0.55em;
+    height: 1.1em;
+    margin-left: 2px;
+    vertical-align: text-bottom;
+    background: var(--c-accent);
+    animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+/* Oculta el texto hasta que el JS lo prepara; si el JS falla, aparece a los 2 s */
+.js [data-typing]:not(.is-ready) {
+    visibility: hidden;
+    animation: show-late 0s 2s forwards;
+}
+
+@keyframes show-late {
+    to {
+        visibility: visible;
+    }
+}
+
+/* Fondos con textura propia en cada sección */
+.band {
+    position: relative;
+    isolation: isolate;
+}
+
+.band::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
+}
+
+.band-about::before {
+    background-image: radial-gradient(color-mix(in oklab, var(--c-accent) 32%, transparent) 1px, transparent 1.6px);
+    background-size: 22px 22px;
+}
+
+.band-stack::before {
+    background-image: repeating-linear-gradient(135deg, color-mix(in oklab, var(--c-violet) 16%, transparent) 0 1px, transparent 1px 18px);
+}
+
+.band-projects::before {
+    background-image:
+        radial-gradient(34rem 18rem at 8% 20%, color-mix(in oklab, var(--c-pink) 16%, transparent), transparent 70%),
+        radial-gradient(30rem 16rem at 95% 80%, color-mix(in oklab, var(--c-orange) 14%, transparent), transparent 70%);
+}
+
+.band-contact::before {
+    background-image: repeating-radial-gradient(circle at 92% 0%, transparent 0 34px, color-mix(in oklab, var(--c-accent) 16%, transparent) 34px 35px);
+}
+
+/* Número grande de contorno detrás del título de cada sección */
+.section-num {
+    position: absolute;
+    top: -2.6rem;
+    left: -0.25rem;
+    font-family: var(--font-mono);
+    font-size: 6.5rem;
+    font-weight: 800;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1px color-mix(in oklab, var(--c-ink) 16%, transparent);
+    user-select: none;
+    pointer-events: none;
+}
+
+/* Cinta de tecnologías */
+.marquee {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee 50s linear infinite;
+}
+
+.marquee:hover .marquee-track {
+    animation-play-state: paused;
+}
+
+@keyframes marquee {
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+/* Brillo de color en la esquina de cada tarjeta */
+.tone-card {
+    background-image: radial-gradient(16rem 9rem at 100% 0%, color-mix(in oklab, var(--tone) 11%, transparent), transparent 70%);
+}
+
+/* Barra de progreso de lectura (solo navegadores con animaciones ligadas al scroll) */
+.scroll-progress {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 60;
+    height: 3px;
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    background: linear-gradient(90deg, var(--c-accent), var(--c-violet), var(--c-pink));
+}
+
+@keyframes grow-progress {
+    to {
+        transform: scaleX(1);
+    }
+}
+
+@supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+        .scroll-progress {
+            animation: grow-progress linear both;
+            animation-timeline: scroll(root);
+        }
+    }
+}
+
+/* Aparición al hacer scroll: solo si el JS está activo y el sistema no pide reducir el movimiento */
+@media (prefers-reduced-motion: no-preference) {
+    .js-ready .on-scroll {
+        opacity: 0;
+        transform: translateY(20px);
+        transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .js-ready .on-scroll.is-visible {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .caret {
+        animation: none;
+    }
+
+    .marquee {
+        display: none;
+    }
+}

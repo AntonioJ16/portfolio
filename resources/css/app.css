@@ -1,9 +1,215 @@
 @import 'tailwindcss';
+@import '@fortawesome/fontawesome-free/css/fontawesome.min.css';
+@import '@fortawesome/fontawesome-free/css/solid.min.css';
+@import '@fortawesome/fontawesome-free/css/brands.min.css';
+@import './effects.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+/* El modo oscuro se activa con la clase "dark" en <html> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Paleta: modo claro por defecto */
+:root {
+    --c-page: #ffffff;
+    --c-surface: #f4f5fb;
+    --c-ink: #0f1222;
+    --c-muted: #4b5068;
+    --c-line: #dfe2ec;
+    --c-accent: #172de2;
+    --c-on-accent: #ffffff;
+
+    /* Colores secundarios (decorativos) */
+    --c-violet: #7c3aed;
+    --c-pink: #db2777;
+    --c-orange: #ea580c;
+    --c-teal: #0d9488;
+    --c-cyan: #0891b2;
+
+    /* Intensidad del tinte de cada banda */
+    --tint: 8%;
+}
+
+/* Paleta: modo oscuro (colores más claros para mantener el contraste) */
+.dark {
+    --c-page: #0a0b12;
+    --c-surface: #12141f;
+    --c-ink: #eceefb;
+    --c-muted: #a3a8c3;
+    --c-line: #262a3d;
+    --c-accent: #7c8bff;
+    --c-on-accent: #0a0b12;
+
+    --c-violet: #a78bfa;
+    --c-pink: #f472b6;
+    --c-orange: #fb923c;
+    --c-teal: #2dd4bf;
+    --c-cyan: #22d3ee;
+
+    --tint: 12%;
+}
+
+/* Fondo propio de cada sección, distinto del fondo de la página (body) */
+:root {
+    --band-about: color-mix(in oklab, var(--c-accent) var(--tint), var(--c-page));
+    --band-stack: color-mix(in oklab, var(--c-violet) var(--tint), var(--c-page));
+    --band-projects: color-mix(in oklab, var(--c-pink) var(--tint), var(--c-page));
+    --band-contact: color-mix(in oklab, var(--c-accent) calc(var(--tint) + 3%), var(--c-page));
+}
+
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+@theme inline {
+    --color-page: var(--c-page);
+    --color-surface: var(--c-surface);
+    --color-ink: var(--c-ink);
+    --color-muted: var(--c-muted);
+    --color-line: var(--c-line);
+    --color-accent: var(--c-accent);
+    --color-on-accent: var(--c-on-accent);
+    --color-violet: var(--c-violet);
+    --color-pink: var(--c-pink);
+    --color-orange: var(--c-orange);
+    --color-teal: var(--c-teal);
+    --color-cyan: var(--c-cyan);
+}
+
+@layer base {
+    html {
+        color-scheme: light;
+        scroll-behavior: smooth;
+        scroll-padding-top: 5rem;
+    }
+
+    html.dark {
+        color-scheme: dark;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--c-accent);
+        outline-offset: 2px;
+    }
+}
+
+/* Resplandor de fondo del hero: tres focos de color (ninguno llega al borde inferior) */
+.hero-glow {
+    background-image:
+        radial-gradient(48rem 26rem at 90% -10%, color-mix(in oklab, var(--c-accent) 26%, transparent), transparent 70%),
+        radial-gradient(36rem 22rem at 0% 0%, color-mix(in oklab, var(--c-pink) 16%, transparent), transparent 70%),
+        radial-gradient(30rem 18rem at 60% 35%, color-mix(in oklab, var(--c-violet) 12%, transparent), transparent 70%);
+}
+
+/* Cuadrícula que se difumina hacia abajo */
+.hero-grid {
+    background-image:
+        linear-gradient(to right, var(--c-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--c-line) 1px, transparent 1px);
+    background-size: 48px 48px;
+    -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 25%, transparent 75%);
+    mask-image: radial-gradient(ellipse at 50% 0%, #000 25%, transparent 75%);
+}
+
+/* Bandas de fondo de cada sección */
+.band-about { background: var(--band-about); }
+.band-stack { background: var(--band-stack); }
+.band-projects { background: var(--band-projects); }
+.band-contact { background: linear-gradient(to bottom, var(--band-contact), var(--c-surface)); }
+
+/* Franja de transición entre secciones: degradado de un fondo al siguiente */
+.fade {
+    position: relative;
+    height: 3.5rem;
+    background: linear-gradient(to bottom, var(--from), var(--to));
+}
+
+/* Línea fina con los colores de la marca, en el centro de cada franja y en el borde del pie */
+.fade::after,
+.glow-top::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    width: min(36rem, 70%);
+    height: 1px;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, transparent, var(--c-accent), var(--c-violet), var(--c-pink), transparent);
+    opacity: 0.6;
+}
+
+.fade::after { top: 50%; }
+.glow-top::before { top: 0; }
+
+/* Color de cada tarjeta: se elige con data-tone y lo usan las clases tone-* */
+[data-tone="accent"] { --tone: var(--c-accent); }
+[data-tone="violet"] { --tone: var(--c-violet); }
+[data-tone="pink"] { --tone: var(--c-pink); }
+[data-tone="orange"] { --tone: var(--c-orange); }
+[data-tone="teal"] { --tone: var(--c-teal); }
+[data-tone="cyan"] { --tone: var(--c-cyan); }
+
+.tone-text {
+    color: var(--tone);
+}
+
+.tone-icon {
+    color: var(--tone);
+    background-color: color-mix(in oklab, var(--tone) 14%, transparent);
+}
+
+.tone-chip {
+    border: 1px solid color-mix(in oklab, var(--tone) 30%, var(--c-line));
+    background-color: color-mix(in oklab, var(--tone) 7%, transparent);
+}
+
+.tone-card {
+    border: 1px solid var(--c-line);
+    box-shadow: inset 0 3px 0 var(--tone);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tone-card:hover {
+    border-color: var(--tone);
+    box-shadow:
+        inset 0 3px 0 var(--tone),
+        0 24px 40px -24px color-mix(in oklab, var(--tone) 55%, transparent);
+}
+
+/* Animaciones: solo si el sistema no pide reducir el movimiento */
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .reveal {
+        animation: rise 0.6s ease-out both;
+    }
+
+    .reveal-2 {
+        animation-delay: 0.12s;
+    }
+
+    .reveal-3 {
+        animation-delay: 0.24s;
+    }
+
+    .tone-card:hover {
+        transform: translateY(-4px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
 }
