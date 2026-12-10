@@ -87,13 +87,17 @@ jobs:
         run: |
           docker run -d --name portfolio-ci -p 127.0.0.1:8080:8080 \
             -e APP_KEY="base64:$(openssl rand -base64 32)" \
-            -e DB_CONNECTION=sqlite -e SESSION_DRIVER=file -e CACHE_STORE=file \
+            -e DB_CONNECTION=sqlite -e DB_DATABASE=/tmp/portfolio-ci.sqlite \
+            -e SESSION_DRIVER=file -e CACHE_STORE=file \
             portfolio:ci
           for i in $(seq 1 20); do
             curl -fsS -o /dev/null http://127.0.0.1:8080/up && break
             sleep 1
           done
-          curl -fsS -o /dev/null http://127.0.0.1:8080/
+          # La portada lee de la BD: migra y carga los seeders dentro de la imagen
+          docker exec portfolio-ci sh -c 'touch /tmp/portfolio-ci.sqlite && php artisan migrate --seed --force'
+          docker exec portfolio-ci php artisan portfolio:filas
+          curl -fsS http://127.0.0.1:8080/ | grep -q 'Sigo aprendiendo'
           test "$(docker exec portfolio-ci id -u)" != "0"
           docker exec portfolio-ci php -m | grep -q pdo_mysql
           docker exec portfolio-ci sh -c 'test ! -e /app/.env'

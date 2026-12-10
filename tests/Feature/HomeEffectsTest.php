@@ -2,10 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Models\Project;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class HomeEffectsTest extends TestCase
 {
+    use RefreshDatabase;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -38,12 +42,11 @@ class HomeEffectsTest extends TestCase
 
     public function test_un_proyecto_destacado_muestra_los_pasos_de_su_pipeline(): void
     {
-        config(['portfolio.projects' => [[
-            'titulo' => 'Proyecto de prueba',
-            'descripcion' => 'Descripcion de prueba',
-            'destacado' => true,
-            'pasos' => ['Paso uno de prueba', 'Paso dos de prueba'],
-        ]]]);
+        Project::factory()->featured()->create([
+            'title' => 'Proyecto de prueba',
+            'description' => 'Descripcion de prueba',
+            'steps' => ['Paso uno de prueba', 'Paso dos de prueba'],
+        ]);
 
         $response = $this->get('/');
 
@@ -55,11 +58,28 @@ class HomeEffectsTest extends TestCase
 
     public function test_un_proyecto_sin_campos_opcionales_no_rompe_la_portada(): void
     {
-        config(['portfolio.projects' => [[
-            'titulo' => 'Proyecto minimo',
-            'descripcion' => 'Solo con lo imprescindible',
-        ]]]);
+        Project::factory()->create([
+            'title' => 'Proyecto minimo',
+            'description' => 'Solo con lo imprescindible',
+            'technologies' => [],
+        ]);
 
         $this->get('/')->assertOk()->assertSee('Proyecto minimo');
+    }
+
+    public function test_la_portada_funciona_con_la_base_de_datos_vacia(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee(config('portfolio.name'))
+            ->assertSee('id="proyectos"', false);
+    }
+
+    public function test_los_proyectos_destacados_salen_antes_que_los_demas(): void
+    {
+        Project::factory()->create(['title' => 'Proyecto normal', 'position' => 0]);
+        Project::factory()->featured()->create(['title' => 'Proyecto estrella', 'position' => 1]);
+
+        $this->get('/')->assertSeeInOrder(['Proyecto estrella', 'Proyecto normal']);
     }
 }

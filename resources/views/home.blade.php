@@ -4,13 +4,12 @@
 
 @section('content')
     @php
-        $stack = collect(config('portfolio.stack'));
-        $proyectos = collect(config('portfolio.projects'));
-        $destacados = $proyectos->where('destacado', true);
-        $otros = $proyectos->where('destacado', '!=', true);
-        $totalTecnologias = $stack->sum(fn ($grupo) => count($grupo['items']));
-        $aprendiendo = $stack->firstWhere('clave', 'aprendiendo');
-        $chips = $stack->flatMap(fn ($grupo) => collect($grupo['items'])->map(fn ($item) => ['item' => $item, 'tono' => $grupo['tono']]));
+        // $stack (grupos de habilidades) y $proyectos llegan desde HomeController
+        $destacados = $proyectos->where('featured', true);
+        $otros = $proyectos->where('featured', false);
+        $totalTecnologias = $stack->sum(fn ($grupo) => $grupo->skills->count());
+        $aprendiendo = $stack->firstWhere('slug', 'aprendiendo');
+        $chips = $stack->flatMap(fn ($grupo) => $grupo->skills->map(fn ($skill) => ['item' => $skill->name, 'tono' => $grupo->tone]));
     @endphp
 
     {{-- Hero --}}
@@ -76,10 +75,10 @@
                 <div class="space-y-1 overflow-x-auto p-5 font-mono text-sm leading-7">
                     <div class="text-muted">// lo que uso y lo que estoy aprendiendo</div>
                     @foreach ($stack as $grupo)
-                        <div data-tone="{{ $grupo['tono'] }}" class="reveal whitespace-nowrap" style="animation-delay: {{ 500 + $loop->index * 110 }}ms">
-                            <span class="tone-text">{{ $grupo['clave'] }}</span>
+                        <div data-tone="{{ $grupo->tone }}" class="reveal whitespace-nowrap" style="animation-delay: {{ 500 + $loop->index * 110 }}ms">
+                            <span class="tone-text">{{ $grupo->slug }}</span>
                             <span class="text-muted">=</span>
-                            <span>[{{ implode(', ', $grupo['items']) }}]</span>
+                            <span>[{{ $grupo->skills->pluck('name')->implode(', ') }}]</span>
                         </div>
                     @endforeach
                 </div>
@@ -107,10 +106,10 @@
                 </dl>
 
                 @if ($aprendiendo)
-                    <div class="mt-6" data-tone="{{ $aprendiendo['tono'] }}">
+                    <div class="mt-6" data-tone="{{ $aprendiendo->tone }}">
                         <h3 class="text-xs font-semibold uppercase tracking-widest text-muted">Aprendiendo ahora</h3>
                         <ul class="mt-3 flex flex-wrap gap-2">
-                            @foreach ($aprendiendo['items'] as $item)
+                            @foreach ($aprendiendo->skills->pluck('name') as $item)
                                 <li class="tone-chip rounded-full px-3 py-1 text-sm text-ink">{{ $item }}</li>
                             @endforeach
                         </ul>
@@ -150,15 +149,15 @@
         <div class="on-scroll mx-auto max-w-5xl px-6 pb-14">
             <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($stack as $grupo)
-                    <article data-tone="{{ $grupo['tono'] }}" class="tone-card rounded-2xl bg-page p-6">
+                    <article data-tone="{{ $grupo->tone }}" class="tone-card rounded-2xl bg-page p-6">
                         <span class="tone-icon inline-flex h-11 w-11 items-center justify-center rounded-xl">
-                            <i class="{{ $grupo['icono'] }}" aria-hidden="true"></i>
+                            <i class="{{ $grupo->icon }}" aria-hidden="true"></i>
                         </span>
 
-                        <h3 class="mt-4 text-lg font-semibold">{{ $grupo['titulo'] }}</h3>
+                        <h3 class="mt-4 text-lg font-semibold">{{ $grupo->title }}</h3>
 
                         <ul class="mt-4 flex flex-wrap gap-2">
-                            @foreach ($grupo['items'] as $item)
+                            @foreach ($grupo->skills->pluck('name') as $item)
                                 <li class="tone-chip rounded-full px-3 py-1 text-sm text-ink">{{ $item }}</li>
                             @endforeach
                         </ul>
@@ -178,44 +177,44 @@
             @if ($destacados->isNotEmpty())
                 <div class="mt-10 space-y-5">
                     @foreach ($destacados as $proyecto)
-                        <article data-tone="{{ $proyecto['tono'] ?? 'accent' }}" class="tone-card grid gap-8 rounded-2xl bg-page p-6 sm:p-8 lg:grid-cols-[1.2fr_0.8fr]">
+                        <article data-tone="{{ $proyecto->tone }}" class="tone-card grid gap-8 rounded-2xl bg-page p-6 sm:p-8 lg:grid-cols-[1.2fr_0.8fr]">
                             <div class="flex flex-col">
                                 <div class="flex items-center gap-3">
                                     <span class="tone-icon inline-flex h-12 w-12 items-center justify-center rounded-xl">
-                                        <i class="{{ $proyecto['icono'] ?? 'fa-solid fa-code' }}" aria-hidden="true"></i>
+                                        <i class="{{ $proyecto->icon }}" aria-hidden="true"></i>
                                     </span>
                                     <span class="tone-chip rounded-full px-3 py-1 font-mono text-xs font-semibold uppercase tracking-widest text-ink">Destacado</span>
                                 </div>
 
-                                <h3 class="mt-5 text-2xl font-semibold tracking-tight">{{ $proyecto['titulo'] }}</h3>
-                                <p class="mt-3 leading-relaxed text-muted">{{ $proyecto['descripcion'] }}</p>
+                                <h3 class="mt-5 text-2xl font-semibold tracking-tight">{{ $proyecto->title }}</h3>
+                                <p class="mt-3 leading-relaxed text-muted">{{ $proyecto->description }}</p>
 
                                 <ul class="mt-4 flex flex-wrap gap-2">
-                                    @foreach ($proyecto['tecnologias'] ?? [] as $tecnologia)
+                                    @foreach ($proyecto->technologies ?? [] as $tecnologia)
                                         <li class="tone-chip rounded-full px-3 py-1 text-sm text-ink">{{ $tecnologia }}</li>
                                     @endforeach
                                 </ul>
 
                                 <div class="mt-auto flex flex-wrap gap-5 pt-6 text-sm font-medium">
-                                    @if (! empty($proyecto['repo']))
-                                        <a href="{{ $proyecto['repo'] }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-accent hover:underline">
+                                    @if ($proyecto->repo_url)
+                                        <a href="{{ $proyecto->repo_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-accent hover:underline">
                                             <i class="fa-brands fa-github" aria-hidden="true"></i> Código<span class="sr-only"> (se abre en una pestaña nueva)</span>
                                         </a>
                                     @endif
 
-                                    @if (! empty($proyecto['demo']))
-                                        <a href="{{ $proyecto['demo'] }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-accent hover:underline">
+                                    @if ($proyecto->demo_url)
+                                        <a href="{{ $proyecto->demo_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-accent hover:underline">
                                             <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> Demo<span class="sr-only"> (se abre en una pestaña nueva)</span>
                                         </a>
                                     @endif
                                 </div>
                             </div>
 
-                            @if (! empty($proyecto['pasos']))
+                            @if (! empty($proyecto->steps))
                                 <div>
                                     <h4 class="font-mono text-xs font-semibold uppercase tracking-widest text-muted">Pipeline</h4>
                                     <ol class="mt-4 space-y-3">
-                                        @foreach ($proyecto['pasos'] as $paso)
+                                        @foreach ($proyecto->steps as $paso)
                                             <li class="flex items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3 font-mono text-sm">
                                                 <span class="tone-text font-semibold">0{{ $loop->iteration }}</span>
                                                 <span>{{ $paso }}</span>
@@ -231,29 +230,29 @@
 
             <div class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 {{ $destacados->isEmpty() ? 'mt-10' : '' }}">
                 @foreach ($otros as $proyecto)
-                    <article data-tone="{{ $proyecto['tono'] ?? 'accent' }}" class="tone-card flex flex-col rounded-2xl bg-page p-6">
+                    <article data-tone="{{ $proyecto->tone }}" class="tone-card flex flex-col rounded-2xl bg-page p-6">
                         <span class="tone-icon inline-flex h-11 w-11 items-center justify-center rounded-xl">
-                            <i class="{{ $proyecto['icono'] ?? 'fa-solid fa-code' }}" aria-hidden="true"></i>
+                            <i class="{{ $proyecto->icon }}" aria-hidden="true"></i>
                         </span>
 
-                        <h3 class="mt-4 text-lg font-semibold">{{ $proyecto['titulo'] }}</h3>
-                        <p class="mt-2 leading-relaxed text-muted">{{ $proyecto['descripcion'] }}</p>
+                        <h3 class="mt-4 text-lg font-semibold">{{ $proyecto->title }}</h3>
+                        <p class="mt-2 leading-relaxed text-muted">{{ $proyecto->description }}</p>
 
                         <ul class="mt-4 flex flex-wrap gap-2">
-                            @foreach ($proyecto['tecnologias'] ?? [] as $tecnologia)
+                            @foreach ($proyecto->technologies ?? [] as $tecnologia)
                                 <li class="tone-chip rounded-full px-3 py-1 text-sm text-ink">{{ $tecnologia }}</li>
                             @endforeach
                         </ul>
 
                         <div class="mt-auto flex flex-wrap gap-5 pt-6 text-sm font-medium">
-                            @if (! empty($proyecto['repo']))
-                                <a href="{{ $proyecto['repo'] }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-accent hover:underline">
+                            @if ($proyecto->repo_url)
+                                <a href="{{ $proyecto->repo_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-accent hover:underline">
                                     <i class="fa-brands fa-github" aria-hidden="true"></i> Código<span class="sr-only"> (se abre en una pestaña nueva)</span>
                                 </a>
                             @endif
 
-                            @if (! empty($proyecto['demo']))
-                                <a href="{{ $proyecto['demo'] }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-accent hover:underline">
+                            @if ($proyecto->demo_url)
+                                <a href="{{ $proyecto->demo_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-accent hover:underline">
                                     <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> Demo<span class="sr-only"> (se abre en una pestaña nueva)</span>
                                 </a>
                             @endif

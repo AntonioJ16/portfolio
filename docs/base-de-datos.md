@@ -11,8 +11,9 @@ MariaDB 11.8 en Docker Compose (servicio `db`). Los tests usan SQLite en memoria
 | `projects` | Proyectos; `technologies` y `steps` son listas JSON | 1 |
 | `contact_messages` | Mensajes del formulario de contacto (datos personales) | 1 (de ejemplo, ficticio) |
 
-Los datos están en `database/seeders/SkillSeeder.php` y `ProjectSeeder.php`. Hoy son una copia de
-`config/portfolio.php` (un test comprueba que coinciden) hasta que la portada pase a leerlos de la base de datos.
+La portada lee las habilidades y los proyectos de la base de datos (`HomeController`). Sus datos se
+editan en `database/seeders/SkillSeeder.php` y `ProjectSeeder.php` y se aplican con `php artisan db:seed`.
+`config/portfolio.php` solo guarda los datos personales (nombre, textos, enlaces y email).
 
 Los seeders son idempotentes: ejecutar `db:seed` varias veces no duplica filas.
 

@@ -2,16 +2,24 @@
 
 namespace Tests\Feature;
 
+use App\Models\Project;
+use App\Models\SkillCategory;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class HomeTest extends TestCase
 {
+    use RefreshDatabase;
+
     protected function setUp(): void
     {
         parent::setUp();
 
         // En el CI no existe public/build, así que no se resuelve el manifiesto de Vite
         $this->withoutVite();
+
+        // Habilidades y proyectos reales, los mismos que en producción
+        $this->seed();
     }
 
     public function test_la_portada_se_muestra_correctamente(): void
@@ -43,20 +51,27 @@ class HomeTest extends TestCase
 
     public function test_la_seccion_de_herramientas_muestra_cada_grupo(): void
     {
+        $grupos = SkillCategory::ordered()->with('skills')->get();
+
+        $this->assertNotEmpty($grupos);
+
         $response = $this->get('/');
 
-        foreach (config('portfolio.stack') as $grupo) {
-            $response->assertSee($grupo['titulo']);
+        foreach ($grupos as $grupo) {
+            $response->assertSee($grupo->title);
 
-            foreach ($grupo['items'] as $item) {
-                $response->assertSee($item);
+            foreach ($grupo->skills as $skill) {
+                $response->assertSee($skill->name);
             }
         }
+
+        // Los grupos salen en el orden de la columna position
+        $response->assertSeeInOrder($grupos->pluck('title')->all());
     }
 
     public function test_la_seccion_de_proyectos_muestra_cada_proyecto(): void
     {
-        $proyectos = config('portfolio.projects');
+        $proyectos = Project::ordered()->get();
 
         $this->assertNotEmpty($proyectos);
 
@@ -65,8 +80,8 @@ class HomeTest extends TestCase
         $response->assertSee('id="proyectos"', false);
 
         foreach ($proyectos as $proyecto) {
-            $response->assertSee($proyecto['titulo']);
-            $response->assertSee($proyecto['descripcion']);
+            $response->assertSee($proyecto->title);
+            $response->assertSee($proyecto->description);
         }
     }
 
