@@ -75,7 +75,7 @@
                 <div class="space-y-1 overflow-x-auto p-5 font-mono text-sm leading-7">
                     <div class="text-muted">// lo que uso y lo que estoy aprendiendo</div>
                     @foreach ($stack as $grupo)
-                        <div data-tone="{{ $grupo->tone }}" class="reveal whitespace-nowrap" @style(['animation-delay: ' . (500 + $loop->index * 110) . 'ms'])>
+                        <div data-tone="{{ $grupo->tone }}" class="reveal whitespace-nowrap" style="animation-delay: {{ 500 + $loop->index * 110 }}ms">
                             <span class="tone-text">{{ $grupo->slug }}</span>
                             <span class="text-muted">=</span>
                             <span>[{{ $grupo->skills->pluck('name')->implode(', ') }}]</span>
@@ -299,7 +299,7 @@
                             ¿Tienes un proyecto, una oferta o te apetece charlar sobre tecnología? Escríbeme y te respondo lo antes posible.
                         </p>
 
-                                               <x-contact-form />
+                        <x-contact-form />
 
                         @if (config('portfolio.email'))
                             <p class="mt-6 text-sm text-muted">

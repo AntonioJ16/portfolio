@@ -49,7 +49,6 @@
                     <a href="{{ route('home') }}#stack" class="rounded-lg px-3 py-2 text-sm font-medium text-muted transition hover:bg-surface hover:text-ink">Herramientas</a>
                     <a href="{{ route('home') }}#proyectos" class="rounded-lg px-3 py-2 text-sm font-medium text-muted transition hover:bg-surface hover:text-ink">Proyectos</a>
                     <a href="{{ route('home') }}#contacto" class="rounded-lg px-3 py-2 text-sm font-medium text-muted transition hover:bg-surface hover:text-ink">Contacto</a>
-                    <a href="{{ route('privacidad') }}" class="font-medium hover:text-ink hover:underline">Privacidad</a>
                 </nav>
 
                 <button id="theme-toggle" type="button" aria-label="Modo oscuro" aria-pressed="false"
@@ -69,6 +68,7 @@
         <div class="mx-auto flex max-w-5xl flex-col items-center justify-between gap-3 px-6 py-8 text-sm text-muted sm:flex-row">
             <p>&copy; {{ date('Y') }} {{ config('portfolio.name') }}</p>
             <p class="font-mono">Hecho con Laravel · Tailwind · MariaDB</p>
+            <a href="{{ route('privacidad') }}" class="font-medium hover:text-ink hover:underline">Privacidad</a>
             <a href="#contenido" class="inline-flex items-center gap-2 font-medium text-accent hover:underline">
                 Volver arriba <i class="fa-solid fa-arrow-up" aria-hidden="true"></i>
             </a>
