@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Database;
 
+use App\Enums\ContactReason;
 use App\Models\ContactMessage;
 use App\Models\Project;
 use App\Models\Skill;
@@ -84,6 +85,8 @@ class SeedTest extends TestCase
         $message = ContactMessage::firstOrFail();
 
         $this->assertStringEndsWith('@example.com', $message->email);
+        $this->assertSame(ContactReason::OpenSource, $message->reason);
+        $this->assertNotNull($message->consented_at);
         $this->assertNull($message->read_at);
     }
 

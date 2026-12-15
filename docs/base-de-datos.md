@@ -9,7 +9,7 @@ MariaDB 11.8 en Docker Compose (servicio `db`). Los tests usan SQLite en memoria
 | `skill_categories` | Grupos de habilidades (backend, frontend...) con icono, color y orden | 6 |
 | `skills` | Habilidades de cada grupo, en orden | 23 |
 | `projects` | Proyectos; `technologies` y `steps` son listas JSON | 1 |
-| `contact_messages` | Mensajes del formulario de contacto (datos personales) | 1 (de ejemplo, ficticio) |
+| `contact_messages` | Mensajes del formulario de contacto (datos personales); `reason` es el motivo (`App\Enums\ContactReason`) y `consented_at` la aceptación de la privacidad | 1 (de ejemplo, ficticio) |
 
 La portada lee las habilidades y los proyectos de la base de datos (`HomeController`). Sus datos se
 editan en `database/seeders/SkillSeeder.php` y `ProjectSeeder.php` y se aplican con `php artisan db:seed`.
@@ -40,6 +40,10 @@ php artisan migrate:fresh --seed
 # Recuento de filas de todas las tablas (vale para MariaDB y SQLite)
 php artisan portfolio:filas
 
+# Mensajes del formulario de contacto: filtrar por motivo o sin leer, y ver uno entero (lo marca como leído)
+php artisan portfolio:mensajes --motivo=empleo --sin-leer
+php artisan portfolio:mensajes --ver=1
+
 # Recuento con SQL dentro del contenedor; las credenciales se leen de las MARIADB_* del propio contenedor
 docker compose exec db sh -c 'mariadb -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" "$MARIADB_DATABASE" --table -e "
 SELECT \"skill_categories\" AS tabla, COUNT(*) AS filas FROM skill_categories
@@ -53,4 +57,4 @@ docker compose stop db
 ```
 
 Valores esperados tras `migrate:fresh --seed`: skill_categories 6, skills 23, projects 1,
-contact_messages 1, users 0, migrations 6.
+contact_messages 1, users 0, migrations 7.
