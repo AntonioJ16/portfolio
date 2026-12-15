@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\ContactReason;
 use App\Models\ContactMessage;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -15,8 +16,11 @@ class ContactMessageFactory extends Factory
         return [
             'name' => fake()->name(),
             'email' => fake()->safeEmail(),
-            'subject' => fake()->optional()->sentence(4),
+            'reason' => fake()->randomElement(ContactReason::cases()),
+            'company' => fake()->optional()->company(),
+            'subject' => null,
             'message' => fake()->paragraph(),
+            'consented_at' => now(),
         ];
     }
 
