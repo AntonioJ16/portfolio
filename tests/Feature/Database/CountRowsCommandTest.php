@@ -21,7 +21,7 @@ class CountRowsCommandTest extends TestCase
                 ['failed_jobs', 0],
                 ['job_batches', 0],
                 ['jobs', 0],
-                ['migrations', 6],
+                ['migrations', 7],
                 ['password_reset_tokens', 0],
                 ['projects', 1],
                 ['sessions', 0],

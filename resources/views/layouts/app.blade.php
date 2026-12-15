@@ -49,6 +49,7 @@
                     <a href="{{ route('home') }}#stack" class="rounded-lg px-3 py-2 text-sm font-medium text-muted transition hover:bg-surface hover:text-ink">Herramientas</a>
                     <a href="{{ route('home') }}#proyectos" class="rounded-lg px-3 py-2 text-sm font-medium text-muted transition hover:bg-surface hover:text-ink">Proyectos</a>
                     <a href="{{ route('home') }}#contacto" class="rounded-lg px-3 py-2 text-sm font-medium text-muted transition hover:bg-surface hover:text-ink">Contacto</a>
+                    <a href="{{ route('privacidad') }}" class="font-medium hover:text-ink hover:underline">Privacidad</a>
                 </nav>
 
                 <button id="theme-toggle" type="button" aria-label="Modo oscuro" aria-pressed="false"

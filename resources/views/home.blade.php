@@ -75,7 +75,7 @@
                 <div class="space-y-1 overflow-x-auto p-5 font-mono text-sm leading-7">
                     <div class="text-muted">// lo que uso y lo que estoy aprendiendo</div>
                     @foreach ($stack as $grupo)
-                        <div data-tone="{{ $grupo->tone }}" class="reveal whitespace-nowrap" style="animation-delay: {{ 500 + $loop->index * 110 }}ms">
+                        <div data-tone="{{ $grupo->tone }}" class="reveal whitespace-nowrap" @style(['animation-delay: ' . (500 + $loop->index * 110) . 'ms'])>
                             <span class="tone-text">{{ $grupo->slug }}</span>
                             <span class="text-muted">=</span>
                             <span>[{{ $grupo->skills->pluck('name')->implode(', ') }}]</span>
@@ -283,7 +283,7 @@
 
             <div class="mt-10 grid items-stretch gap-8 lg:grid-cols-[1.1fr_0.9fr]">
                 <div class="rounded-3xl bg-linear-to-r from-accent via-violet to-pink p-px">
-                    <div class="h-full rounded-[1.4375rem] bg-page p-8">
+                    <div class="relative h-full rounded-[1.4375rem] bg-page p-8">
                         @if (config('portfolio.disponibilidad'))
                             <p class="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-sm font-medium">
                                 <span class="relative flex h-2.5 w-2.5">
@@ -299,11 +299,15 @@
                             ¿Tienes un proyecto, una oferta o te apetece charlar sobre tecnología? Escríbeme y te respondo lo antes posible.
                         </p>
 
+                                               <x-contact-form />
+
                         @if (config('portfolio.email'))
-                            <a href="mailto:{{ config('portfolio.email') }}"
-                                class="mt-8 inline-flex items-center gap-2 rounded-lg bg-linear-to-r from-accent to-violet px-6 py-3 font-medium text-on-accent shadow-lg shadow-accent/30 transition hover:-translate-y-0.5 hover:opacity-90">
-                                <i class="fa-solid fa-envelope" aria-hidden="true"></i> Escríbeme
-                            </a>
+                            <p class="mt-6 text-sm text-muted">
+                                ¿Prefieres el correo de siempre?
+                                <a href="mailto:{{ config('portfolio.email') }}" class="inline-flex items-center gap-1.5 font-medium text-accent underline-offset-2 hover:underline">
+                                    <i class="fa-solid fa-envelope" aria-hidden="true"></i> Escríbeme directamente
+                                </a>
+                            </p>
                         @endif
                     </div>
                 </div>
